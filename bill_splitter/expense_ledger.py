@@ -7,8 +7,51 @@ from rclpy.node import Node
 from std_msgs.msg import String
 
 
+def normalize_members(raw_members):
+    members = []
+    for m in raw_members:
+        if not isinstance(m, str):
+            raise ValueError('member name must be string')
+        name = m.strip()
+        if name and name not in members:
+            members.append(name)
+    if not members:
+        raise ValueError('members is empty')
+    return members
+
+
+def parse_json_expense(text):
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as e:
+        raise ValueError('invalid JSON: %s' % e)
+
+    if not isinstance(data, dict):
+        raise ValueError('JSON expense must be an object')
+
+    payer = data.get('payer')
+    amount = data.get('amount')
+    raw_members = data.get('members')
+
+    if not isinstance(payer, str) or not payer.strip():
+        raise ValueError('payer is empty')
+    if isinstance(amount, bool) or not isinstance(amount, int) or amount <= 0:
+        raise ValueError('amount must be a positive integer')
+    if not isinstance(raw_members, list):
+        raise ValueError('members must be a list')
+
+    return payer.strip(), amount, normalize_members(raw_members)
+
+
 def parse_expense(text):
-    parts = text.strip().split(':')
+    stripped = text.strip()
+    if not stripped:
+        raise ValueError('input is empty')
+
+    if stripped.startswith('{'):
+        return parse_json_expense(stripped)
+
+    parts = stripped.split(':')
     if len(parts) != 3:
         raise ValueError('expected format: payer:amount:member1,member2,...')
 
@@ -16,20 +59,15 @@ def parse_expense(text):
     if not payer:
         raise ValueError('payer is empty')
 
-    amount = int(parts[1].strip())
+    try:
+        amount = int(parts[1].strip())
+    except ValueError:
+        raise ValueError('amount must be an integer')
     if amount <= 0:
         raise ValueError('amount must be positive')
 
-    raw_members = [m.strip() for m in parts[2].split(',')]
-    members = []
-    for m in raw_members:
-        if m and m not in members:
-            members.append(m)
-
-    if not members:
-        raise ValueError('members is empty')
-
-    return payer, amount, members
+    raw_members = parts[2].split(',')
+    return payer, amount, normalize_members(raw_members)
 
 
 def calc_balances(records):
