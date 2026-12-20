@@ -23,6 +23,7 @@ setup(
     entry_points={
         'console_scripts': [
             'expense_ledger = bill_splitter.expense_ledger:main',
+            'settlement_solver = bill_splitter.settlement_solver:main',
         ],
     },
 )
