@@ -22,6 +22,7 @@ setup(
     license='BSD-3-Clause',
     entry_points={
         'console_scripts': [
+            'expense_ledger = bill_splitter.expense_ledger:main',
         ],
     },
 )
