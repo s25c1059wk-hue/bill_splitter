@@ -5,6 +5,7 @@ import json
 import rclpy
 from rclpy.node import Node
 from std_msgs.msg import String
+from std_srvs.srv import Trigger
 
 
 def normalize_members(raw_members):
@@ -87,6 +88,8 @@ class ExpenseLedger(Node):
         self.records = []
         self.sub = self.create_subscription(String, 'expense', self.expense_cb, 10)
         self.pub = self.create_publisher(String, 'balances', 10)
+        self.srv_undo = self.create_service(Trigger, 'undo_expense', self.undo_cb)
+        self.srv_reset = self.create_service(Trigger, 'reset_ledger', self.reset_cb)
 
     def publish_balances(self):
         balances = calc_balances(self.records)
@@ -104,6 +107,26 @@ class ExpenseLedger(Node):
 
         self.records.append(record)
         self.publish_balances()
+
+    def undo_cb(self, request, response):
+        if not self.records:
+            response.success = False
+            response.message = 'No expense to undo'
+            return response
+
+        removed = self.records.pop()
+        self.publish_balances()
+        response.success = True
+        response.message = 'Undid %s:%d' % (removed[0], removed[1])
+        return response
+
+    def reset_cb(self, request, response):
+        count = len(self.records)
+        self.records.clear()
+        self.publish_balances()
+        response.success = True
+        response.message = 'Cleared %d record(s)' % count
+        return response
 
 
 def main():

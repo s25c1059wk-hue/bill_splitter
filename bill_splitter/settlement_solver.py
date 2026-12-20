@@ -5,6 +5,7 @@ import json
 import rclpy
 from rclpy.node import Node
 from std_msgs.msg import Int32, String
+from std_srvs.srv import Trigger
 
 EXACT_LIMIT = 12
 
@@ -108,9 +109,13 @@ def format_transfers(transfers):
 class SettlementSolver(Node):
     def __init__(self):
         super().__init__('settlement_solver')
+        self.latest_settlement = 'No transfers needed'
         self.sub = self.create_subscription(String, 'balances', self.balances_cb, 10)
         self.pub_text = self.create_publisher(String, 'settlement', 10)
         self.pub_count = self.create_publisher(Int32, 'transfer_count', 10)
+        self.srv_get = self.create_service(
+            Trigger, 'get_settlement', self.get_settlement_cb
+        )
 
     def balances_cb(self, msg):
         try:
@@ -136,6 +141,7 @@ class SettlementSolver(Node):
 
         transfers = solve_min_transfers(balances)
         text = format_transfers(transfers)
+        self.latest_settlement = text
 
         text_msg = String()
         text_msg.data = text
@@ -146,6 +152,11 @@ class SettlementSolver(Node):
         self.pub_count.publish(count_msg)
 
         self.get_logger().info('Transfers (%d):\n%s' % (len(transfers), text))
+
+    def get_settlement_cb(self, request, response):
+        response.success = True
+        response.message = self.latest_settlement
+        return response
 
 
 def main():
