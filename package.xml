@@ -4,7 +4,7 @@
   <name>bill_splitter</name>
   <version>0.0.0</version>
   <description>ROS 2 package for splitting shared expenses with minimal transfers</description>
-  <maintainer email="jiandaogui@gmail.com">Yuuto</maintainer>
+  <maintainer email="jiandaogui@gmail.com">s25c1059wk-hue</maintainer>
   <license>BSD-3-Clause</license>
 
   <exec_depend>rclpy</exec_depend>

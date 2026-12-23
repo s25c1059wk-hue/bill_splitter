@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Yuuto
+# SPDX-FileCopyrightText: 2026 s25c1059wk-hue
 # SPDX-License-Identifier: BSD-3-Clause
 
 import os
@@ -20,7 +20,7 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='Yuuto',
+    maintainer='s25c1059wk-hue',
     maintainer_email='jiandaogui@gmail.com',
     description='ROS 2 package for splitting shared expenses with minimal transfers',
     license='BSD-3-Clause',
